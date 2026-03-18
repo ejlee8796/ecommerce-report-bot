@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.company.bi.bot.ecommerce.db.mariadb.mapper.ECommerceMapper">
+
+	<!-- 전체 사이트 기준 일별 판매 건수 및 판매 금액 집계 -->
+	<select id="getECommerceTodayInfo" resultType="hashmap">
+		SELECT
+			COLLECT_DAY as date,
+			COLLECT_SITE as siteName,
+			COUNT(*) as cnt,
+			SUM(SELL_AMOUNT) as sellAmt
+		FROM DAILY_REPORT
+		WHERE 1=1
+			AND COLLECT_DAY = #{date}
+		GROUP BY COLLECT_DAY, COLLECT_SITE
+	</select>
+
+	<!-- 전체 사이트 기준 일별 총 수집 건수 -->
+	<select id="getECommerceTodayTransferCnt" resultType="int">
+		SELECT COUNT(*) AS CNT
+		FROM DAILY_REPORT
+		WHERE 1=1
+			AND COLLECT_DAY = #{date}
+	</select>
+
+	<!-- 특정 서비스(serviceId) 기준 일별 판매 건수 및 판매 금액 집계 -->
+	<select id="getECommerceServiceTodayInfo" resultType="hashmap">
+		SELECT
+			COLLECT_DAY as date,
+			COLLECT_SITE as siteName,
+			COUNT(*) as cnt,
+			SUM(SELL_AMOUNT) as sellAmt
+		FROM DAILY_REPORT
+		WHERE 1=1
+			AND SERVICE_ID = #{serviceId}
+			AND COLLECT_DAY = #{date}
+		GROUP BY COLLECT_DAY, COLLECT_SITE
+	</select>
+
+	<!-- 특정 서비스(serviceId) 기준 일별 총 수집 건수 -->
+	<select id="getECommerceServiceTodayTransferCnt" resultType="int">
+		SELECT COUNT(*) AS CNT
+		FROM DAILY_REPORT
+		WHERE 1=1
+			AND SERVICE_ID = #{serviceId}
+			AND COLLECT_DAY = #{date}
+	</select>
+
+	<!-- 전체 사이트 기준 일별 판매 건수, 판매 금액, 판매 가격 집계 -->
+	<select id="getECommercePriceTodayInfo" resultType="hashmap">
+		SELECT
+			COLLECT_DAY as date,
+			COLLECT_SITE as siteName,
+			COUNT(*) as cnt,
+			SUM(SELL_AMOUNT) as sellAmt,
+			SUM(SELL_PRICE) as sellPrice
+		FROM DAILY_REPORT
+		WHERE 1=1
+			AND COLLECT_DAY = #{date}
+		GROUP BY COLLECT_DAY, COLLECT_SITE
+	</select>
+
+	<!-- SITE 테이블 JOIN하여 사이트명 기준 일별 판매 건수 및 판매 금액 집계 -->
+	<select id="getECommerceSiteTodayInfo" resultType="hashmap">
+		SELECT
+			A.COLLECT_DAY as date,
+			B.SITE_NAME as siteName,
+			COUNT(*) as cnt,
+			SUM(A.SELL_AMOUNT) as sellAmt
+		FROM DAILY_REPORT A
+		INNER JOIN SITE B ON A.SITE_ID = B.ID
+		WHERE 1=1
+			AND A.COLLECT_DAY = #{date}
+		GROUP BY A.COLLECT_DAY, A.SITE_ID
+	</select>
+
+</mapper>
